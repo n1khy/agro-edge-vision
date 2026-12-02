@@ -36,7 +36,7 @@ Open  or launch  in any browser. Works completely offline after initial load.
 ### 2. Developer / Node CLI
 ```bash
 # Clone the repository
-git clone https://github.com/nff747/agro-edge-vision.git
+git clone https://github.com/n1khy/agro-edge-vision.git
 cd agro-edge-vision
 
 # Install & run tests
@@ -50,7 +50,7 @@ import {
   SpectralIndexEngine, 
   FoliarDiseaseClassifier, 
   Fao56IrrigationEngine 
-} from '@nff747/agro-edge-vision';
+} from '@n1khy/agro-edge-vision';
 
 // 1. Calculate Reference Evapotranspiration (ET_0)
 const et0 = Fao56IrrigationEngine.calculateET0({
@@ -94,10 +94,10 @@ console.log(`Detected: ${diagnosis.primaryDiagnosis} (${diagnosis.organicTreatme
 ## 📜 License & Notice
 
 Licensed under the [Apache License, Version 2.0](LICENSE).  
-Copyright (c) 2026 [nff747](https://github.com/nff747).
+Copyright (c) 2026 [n1khy](https://github.com/n1khy).
 
 <!-- 500 Commits Badge -->
 
 ---
 
-*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by nff747.*
+*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by n1khy.*

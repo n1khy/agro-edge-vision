@@ -1,6 +1,6 @@
 /**
  * AgroEdge Vision - Offline Local Database & Field Journal
- * Copyright 2026 nff747. Licensed under Apache-2.0.
+ * Copyright 2026 n1khy. Licensed under Apache-2.0.
  *
  * Zero-dependency IndexedDB storage wrapper enabling 100% offline
  * operation across rural field conditions with zero internet access.

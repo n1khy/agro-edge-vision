@@ -1,6 +1,6 @@
 /**
  * AgroEdge Vision - Spectral Index Engine
- * Copyright 2026 nff747. Licensed under Apache-2.0.
+ * Copyright 2026 n1khy. Licensed under Apache-2.0.
  *
  * Implements real-time agricultural visible-spectrum vegetation indices:
  * - VARI (Visible Atmospherically Resistant Index): (Green - Red) / (Green + Red - Blue)

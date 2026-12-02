@@ -1,5 +1,5 @@
 {
-  "name": "@nff747/agro-edge-vision",
+  "name": "@n1khy/agro-edge-vision",
   "version": "1.2.0",
   "description": "\ud83c\udf31 Offline-First Zero-Install Agricultural Crop Diagnostic, Spectral Vision & Precision Irrigation Engine",
   "main": "dist/index.js",

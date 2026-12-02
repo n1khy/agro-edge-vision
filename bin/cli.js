@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * AgroEdge Vision CLI
- * Copyright (c) 2026 nff747. Licensed under Apache-2.0.
+ * Copyright (c) 2026 n1khy. Licensed under Apache-2.0.
  */
 
 import { spawn } from 'child_process';

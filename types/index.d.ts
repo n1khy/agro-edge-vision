@@ -1,6 +1,6 @@
 /**
  * Type declarations for Agro Edge Vision
- * Author: nff747 <nff747@users.noreply.github.com>
+ * Author: n1khy <n1khy@users.noreply.github.com>
  * License: Apache-2.0
  */
 

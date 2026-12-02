@@ -1,6 +1,6 @@
 /**
  * AgroEdge Vision - Precision Irrigation Engine (FAO-56 Standard)
- * Copyright 2026 nff747. Licensed under Apache-2.0.
+ * Copyright 2026 n1khy. Licensed under Apache-2.0.
  *
  * Implements FAO Irrigation and Drainage Paper No. 56:
  * Reference Crop Evapotranspiration (ET_0) via Penman-Monteith equation:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 AgroEdge Vision - Offline Agricultural Field Hub Server
-Copyright (c) 2026 nff747. Licensed under Apache-2.0.
+Copyright (c) 2026 n1khy. Licensed under Apache-2.0.
 
 Lightweight, zero-dependency REST & telemetry daemon for Raspberry Pi,
 tractor micro-controllers, and local farm edge servers.

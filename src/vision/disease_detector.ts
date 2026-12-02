@@ -1,6 +1,6 @@
 /**
  * AgroEdge Vision - Foliar Disease & Lesion Classifier
- * Copyright 2026 nff747. Licensed under Apache-2.0.
+ * Copyright 2026 n1khy. Licensed under Apache-2.0.
  *
  * Edge-resident optical lesion detection identifying:
  * - Leaf Rust (Puccinia spp.)

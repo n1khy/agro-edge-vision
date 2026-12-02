@@ -1,6 +1,6 @@
 /**
  * AgroEdge Vision - Core Public API
- * Copyright 2026 nff747. Licensed under Apache-2.0.
+ * Copyright 2026 n1khy. Licensed under Apache-2.0.
  */
 
 export * from './vision/spectral_indices.js';
