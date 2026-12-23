@@ -60,13 +60,3 @@ describe('Fao56IrrigationEngine', () => {
     expect(req.dailyVolumeLiters).toBeGreaterThan(6000);
   });
 });
-
-// Arid boundary tests
-
-// Solar zenith angle invariance test
-
-// Lesion severity precision test
-
-// FAO verification test
-
-// IDB lifecycle test

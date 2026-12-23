@@ -4,16 +4,13 @@
  * Copyright (c) 2026 n1khy. Licensed under Apache-2.0.
  */
 
-import { spawn } from 'child_process';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+const { spawn } = require('child_process');
+const path = require('path');
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const daemonScript = join(__dirname, '..', 'server', 'daemon.py');
-
+const daemonScript = path.join(__dirname, '..', 'server', 'daemon.py');
 const port = process.env.PORT || '8080';
-console.log('🌱 AgroEdge Vision - Starting Autonomous Field Hub on http://localhost:' + port);
+
+console.log('AgroEdge Vision - Starting Offline Field Hub on http://localhost:' + port);
 
 const proc = spawn('python3', [daemonScript], {
   stdio: 'inherit',

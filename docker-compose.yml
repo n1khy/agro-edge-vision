@@ -1,6 +1,0 @@
-services:
-  agro-edge-vision:
-    build: .
-    container_name: agro-edge-vision-dev
-    volumes:
-      - .:/app

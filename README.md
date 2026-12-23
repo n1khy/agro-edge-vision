@@ -1,103 +1,143 @@
-# 🌱 AgroEdge Vision (open-crop-core)
+# AgroEdge Vision
 
-[![Lunar Paradox](https://img.shields.io/badge/Organization-Lunar_Paradox-0a0e1a?style=for-the-badge&logo=probot&logoColor=d7b886)](https://lunarparadox.com)
-
-> **Offline-First Zero-Install Agricultural Crop Diagnostic, Spectral Vision & Precision Irrigation Engine**  
-> Built for smallholder farmers, agronomists, and remote agricultural regions experiencing connectivity deserts, foliar crop diseases, and irrigation water scarcity.
+Offline-first agricultural spectral vision, heuristic foliar disease classification, and FAO-56 Penman-Monteith irrigation calculation library — plus an optional zero-dependency Python field hub daemon serving a static PWA (`public/`).
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-100%25_Passing-brightgreen.svg)](#)
-[![Zero Install](https://img.shields.io/badge/Runtime-In--Browser_%26_Offline--PWA-orange.svg)](#)
-[![FAO-56 Certified](https://img.shields.io/badge/Standard-FAO--56_Penman--Monteith-emerald.svg)](#)
 
----
+## Install & Verify
 
-## 🌾 The Problem Solved for Farmers
+Requires Node.js >= 20.
 
-1. **Connectivity Deserts (Zero Internet Dependency)**:
-   - Remote farmland routinely lacks cellular reception. Cloud-tethered AgTech solutions fail in the field.
-   - **AgroEdge Vision** executes 100% locally in-browser or on micro-edge controllers (Raspberry Pi, field tablets, low-end smartphones) using client-side WebGPU and WebAssembly.
-2. **Early Foliar Disease Interception**:
-   - Leaf rust (*Puccinia spp.*), early blight (*Alternaria solani*), powdery mildew, and nitrogen chlorosis wipe out up to 30% of harvest yields if untreated.
-   - Point any device camera at crop foliage for sub-50ms automated optical diagnostic identification, severity fraction estimation, and dual organic/chemical treatment prescriptions.
-3. **Smart Irrigation & 35% Water Conservation**:
-   - Over-watering leaches soil nitrogen and breeds fungal pathogens; under-watering stunts crop biomass.
-   - Implements full **FAO-56 Penman-Monteith Evapotranspiration ($)** physics with localized crop coefficients ($), delivering exact daily liter quotas per square meter.
-4. **Zero-Barrier Setup**:
-   - **No App Store download, no account signup, no cloud telemetry lock-in**.
-
----
-
-## ⚡ Quickstart
-
-### 1. Zero-Install Instant Web App
-Open  or launch  in any browser. Works completely offline after initial load.
-
-### 2. Developer / Node CLI
 ```bash
-# Clone the repository
-git clone https://github.com/n1khy/agro-edge-vision.git
-cd agro-edge-vision
-
-# Install & run tests
 npm install
+npm run build
 npm test
 ```
 
-### 3. Programmatic API
-```typescript
-import { 
-  SpectralIndexEngine, 
-  FoliarDiseaseClassifier, 
-  Fao56IrrigationEngine 
-} from '@n1khy/agro-edge-vision';
+## Public API
 
-// 1. Calculate Reference Evapotranspiration (ET_0)
-const et0 = Fao56IrrigationEngine.calculateET0({
-  temperatureC: 26.5,
-  relativeHumidityPercent: 48.0,
-  windSpeedMps: 2.1,
-  solarRadiationMjM2Day: 21.4
-});
+All exports come from `@n1khy/agro-edge-vision` (`dist/index.js` / `dist/index.d.ts`):
 
-// 2. Precision Crop Irrigation Quota
-const irrigation = Fao56IrrigationEngine.calculateCropWaterRequirement(
-  et0,
-  1.15, // Crop coefficient Kc (e.g. Tomato mid-season)
-  1000, // 1,000 m² field zone
-  0.88  // Drip irrigation efficiency
-);
-console.log(`Daily water quota: ${irrigation.dailyVolumeLiters} Liters`);
+### SpectralIndexEngine
 
-// 3. Foliar Disease Diagnostic
-const diagnosis = FoliarDiseaseClassifier.diagnosePatch(
-  0.62, 0.38, 0.14, 0.04, 0.01, 0.07
-);
-console.log(`Detected: ${diagnosis.primaryDiagnosis} (${diagnosis.organicTreatment})`);
+Visible-spectrum vegetation indices for normalized RGB pixels (`[0, 1]`) and RGBA `Uint8ClampedArray` canopy buffers.
+
+```ts
+import { SpectralIndexEngine } from '@n1khy/agro-edge-vision';
+
+// Single normalized RGB pixel
+const px = SpectralIndexEngine.computePixelIndices(0.2, 0.6, 0.1);
+// { vari, exg, ngrdi, gli }
+
+// Whole RGBA canopy image buffer
+const rgba = new Uint8ClampedArray([
+  178, 178, 25, 255,
+  178, 178, 25, 255,
+  178, 178, 25, 255,
+  178, 178, 25, 255,
+]);
+const summary = SpectralIndexEngine.analyzeCanopyBuffer(rgba, 2, 2);
+// { vari, exg, ngrdi, gli, canopyCoverFraction, vegetationHealthScore, nitrogenStressAlert }
 ```
 
----
+Indices computed:
+- **VARI**: `(G - R) / (G + R - B)`
+- **ExG**: `2G - R - B`
+- **NGRDI**: `(G - R) / (G + R)`
+- **GLI**: `(2G - R - B) / (2G + R + B)`
 
-## 📐 Mathematical Ground Truth
+Also exports `EPSILON_GUARD` (`1e-6`), `GLI_COEFF_GREEN` (`2.0`), and the `SpectralAnalysisResult` interface.
 
-### 1. FAO-56 Reference Evapotranspiration
-285055\mathrm{ET}_0 = \frac{0.408 \Delta (R_n - G) + \gamma \frac{900}{T + 273} u_2 (e_s - e_a)}{\Delta + \gamma(1 + 0.34 u_2)}285055
+### FoliarDiseaseClassifier
 
-### 2. Visible Spectrum Vegetation Indices
-- **VARI (Visible Atmospherically Resistant Index)**: $\frac{G - R}{G + R - B}$
-- **ExG (Excess Green Index)**: G - R - B$
-- **NGRDI (Normalized Green-Red Difference Index)**: $\frac{G - R}{G + R}$
-- **GLI (Green Leaf Index)**: $\frac{2G - R - B}{2G + R + B}$
+Rule-based heuristic classifier over patch color means and lesion ratios. Returns one of `HEALTHY`, `LEAF_RUST`, `EARLY_BLIGHT`, `POWDERY_MILDEW`, or `CHLOROSIS` with confidence, severity estimate, treatment suggestions, and watering advice.
 
----
+```ts
+import { FoliarDiseaseClassifier } from '@n1khy/agro-edge-vision';
 
-## 📜 License & Notice
+const diagnosis = FoliarDiseaseClassifier.diagnosePatch(
+  0.65, // meanR
+  0.35, // meanG
+  0.15, // meanB
+  0.05, // chloroticRatio
+  0.02, // necroticRatio
+  0.08  // pustuleRatio
+);
+// { primaryDiagnosis, confidence, severityFraction, organicTreatment, chemicalTreatment, recommendedWaterScheduleAdjustment }
+```
 
-Licensed under the [Apache License, Version 2.0](LICENSE).  
-Copyright (c) 2026 [n1khy](https://github.com/n1khy).
+Also exports `CropDiseaseType` and `DiseaseDiagnosis`.
 
-<!-- 500 Commits Badge -->
+### Fao56IrrigationEngine
 
----
+Implements the FAO-56 Penman-Monteith reference evapotranspiration equation (`ET_0`, mm/day) and gross crop water requirement calculation.
 
-*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by n1khy.*
+$$\mathrm{ET}_0 = \frac{0.408 \Delta (R_n - G) + \gamma \frac{900}{T + 273} u_2 (e_s - e_a)}{\Delta + \gamma (1 + 0.34 u_2)}$$
+
+```ts
+import { Fao56IrrigationEngine } from '@n1khy/agro-edge-vision';
+
+const et0 = Fao56IrrigationEngine.calculateET0({
+  temperatureC: 25.0,
+  relativeHumidityPercent: 50.0,
+  windSpeedMps: 2.0,
+  solarRadiationMjM2Day: 22.0,
+});
+
+const water = Fao56IrrigationEngine.calculateCropWaterRequirement(
+  et0,
+  1.15, // crop coefficient Kc
+  1000, // field area in m²
+  0.85  // irrigation efficiency (default: 0.85)
+);
+// { referenceEt0Mm, cropEtcMm, grossWaterDepthMm, dailyVolumeLiters, litersPerHectare }
+```
+
+Static helper methods also exported on `Fao56IrrigationEngine`:
+- `calculatePsychrometricConstant(pressureKpa = 101.3)`
+- `calculateSlopeVaporPressure(temperatureC)`
+- `calculateSaturationVaporPressure(temperatureC)`
+- `calculateActualVaporPressure(temperatureC, rhPercent)`
+
+Also exports the `WeatherData` interface.
+
+### OfflineFieldDatabase
+
+Minimal browser `IndexedDB` wrapper (`AgroEdgeLocalDB` / `field_inspections` store) for persisting field log entries offline. Throws if `indexedDB` is unavailable (e.g., in Node.js without a polyfill).
+
+```ts
+import { OfflineFieldDatabase, type FieldLogEntry } from '@n1khy/agro-edge-vision';
+
+const entry: FieldLogEntry = {
+  id: 'zone-a-001',
+  timestampIso: new Date().toISOString(),
+  fieldName: 'Zone Alpha',
+  cropType: 'Tomato',
+  healthScore: 84,
+  diseaseDiagnosis: 'HEALTHY',
+  waterRequirementLiters: 6765,
+  syncedToCloud: false,
+};
+
+await OfflineFieldDatabase.saveInspection(entry);
+const all = await OfflineFieldDatabase.getAllInspections();
+```
+
+## Optional Local Field Hub
+
+Starts a zero-dependency Python 3 HTTP + SQLite server (`server/daemon.py`) serving the static PWA in `public/` on `http://localhost:8080` (configurable via `PORT`):
+
+```bash
+npm start
+```
+
+Endpoints exposed by `server/daemon.py`:
+- `GET /api/health`
+- `GET /api/scans`
+- `POST /api/scans/record`
+- `GET /api/irrigation/history`
+- `POST /api/irrigation/calculate`
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE).
