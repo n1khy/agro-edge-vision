@@ -36,5 +36,18 @@
     "LICENSE",
     "NOTICE",
     "README.md"
-  ]
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/n1khy/agro-edge-vision.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
 }
